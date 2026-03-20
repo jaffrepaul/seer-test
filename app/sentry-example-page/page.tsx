@@ -71,22 +71,27 @@ export default function Page() {
         <button
           type="button"
           onClick={async () => {
-            Sentry.logger.info("User clicked the button, throwing a sample error");
-            await Sentry.startSpan(
-              {
-                name: "Example Frontend/Backend Span",
-                op: "test",
-              },
-              async () => {
-                const res = await fetch("/api/sentry-example-api");
-                if (!res.ok) {
-                  setHasSentError(true);
-                }
-              },
-            );
-            throw new SentryExampleFrontendError(
-              "This error is raised on the frontend of the example page.",
-            );
+            try {
+              Sentry.logger.info("User clicked the button, throwing a sample error");
+              await Sentry.startSpan(
+                {
+                  name: "Example Frontend/Backend Span",
+                  op: "test",
+                },
+                async () => {
+                  const res = await fetch("/api/sentry-example-api");
+                  if (!res.ok) {
+                    setHasSentError(true);
+                  }
+                },
+              );
+              throw new SentryExampleFrontendError(
+                "This error is raised on the frontend of the example page.",
+              );
+            } catch (error) {
+              Sentry.captureException(error);
+              setHasSentError(true);
+            }
           }}
           disabled={!isConnected}
         >
