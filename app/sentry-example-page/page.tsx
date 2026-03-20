@@ -49,15 +49,7 @@ export default function Page() {
         <h1>sentry-example-page</h1>
 
         <p className="description">
-          Click the button below, and view the sample error on the Sentry{" "}
-          <a
-            target="_blank"
-            rel="noopener"
-            href="https://test-k0r.sentry.io/issues/?project=4511077863391232"
-          >
-            Issues Page
-          </a>
-          . For more details about setting up Sentry,{" "}
+          Click the button below to test the API call. For more details about setting up Sentry,{" "}
           <a
             target="_blank"
             rel="noopener"
@@ -71,7 +63,7 @@ export default function Page() {
         <button
           type="button"
           onClick={async () => {
-            Sentry.logger.info("User clicked the button, throwing a sample error");
+            Sentry.logger.info("User clicked the button");
             await Sentry.startSpan(
               {
                 name: "Example Frontend/Backend Span",
@@ -79,22 +71,19 @@ export default function Page() {
               },
               async () => {
                 const res = await fetch("/api/sentry-example-api");
-                if (!res.ok) {
+                if (res.ok) {
                   setHasSentError(true);
                 }
               },
             );
-            throw new SentryExampleFrontendError(
-              "This error is raised on the frontend of the example page.",
-            );
           }}
           disabled={!isConnected}
         >
-          <span>Throw Sample Error</span>
+          <span>Test API Call</span>
         </button>
 
         {hasSentError ? (
-          <p className="success">Error sent to Sentry.</p>
+          <p className="success">API call successful.</p>
         ) : !isConnected ? (
           <div className="connectivity-error">
             <p>
